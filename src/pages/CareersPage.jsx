@@ -5,10 +5,11 @@ import Title from "../components/Title";
 import { openPositions } from "../data/careersData";
 
 const FORMSPREE_CAREERS_ENDPOINT = "https://formspree.io/f/xaejevzv";
-const DEPARTMENTS = ["All", "Engineering", "Design", "Marketing"];
+const DEPARTMENTS = ["All", ...new Set(openPositions.map((job) => job.department))];
+const ACTIVE_POSITIONS = openPositions.filter((job) => job.isActive);
 
 const initialFormState = {
-  role: openPositions[0].title,
+  role: ACTIVE_POSITIONS[0]?.title || "Open / General Application",
   name: "",
   email: "",
   phone: "",
@@ -30,8 +31,11 @@ const loadSavedApplications = () => {
 
 const CareersPage = () => {
   const [selectedDepartment, setSelectedDepartment] = useState("All");
+  const [statusFilter, setStatusFilter] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
-  const [expandedRoleId, setExpandedRoleId] = useState(openPositions[0].id);
+  const [expandedRoleId, setExpandedRoleId] = useState(
+    ACTIVE_POSITIONS[0]?.id || openPositions[0].id
+  );
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [submittedReceipt, setSubmittedReceipt] = useState(null);
   const [formData, setFormData] = useState(initialFormState);
@@ -59,17 +63,23 @@ const CareersPage = () => {
 
   const filteredPositions = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    return openPositions.filter((job) => {
-      const matchesDept =
-        selectedDepartment === "All" || job.department === selectedDepartment;
-      const matchesQuery =
-        !query ||
-        job.title.toLowerCase().includes(query) ||
-        job.summary.toLowerCase().includes(query) ||
-        job.tags.some((tag) => tag.toLowerCase().includes(query));
-      return matchesDept && matchesQuery;
-    });
-  }, [selectedDepartment, searchQuery]);
+    return openPositions
+      .filter((job) => {
+        const matchesDept =
+          selectedDepartment === "All" || job.department === selectedDepartment;
+        const matchesStatus =
+          statusFilter === "All" ||
+          (statusFilter === "Active" && job.isActive) ||
+          (statusFilter === "Closed" && !job.isActive);
+        const matchesQuery =
+          !query ||
+          job.title.toLowerCase().includes(query) ||
+          job.summary.toLowerCase().includes(query) ||
+          job.tags.some((tag) => tag.toLowerCase().includes(query));
+        return matchesDept && matchesStatus && matchesQuery;
+      })
+      .sort((a, b) => Number(Boolean(b.isActive)) - Number(Boolean(a.isActive)));
+  }, [selectedDepartment, statusFilter, searchQuery]);
 
   const openApplicationPopup = (roleTitle) => {
     setSubmittedReceipt(null);
@@ -171,9 +181,9 @@ const CareersPage = () => {
     <div className="min-h-screen bg-white dark:bg-gray-950 text-gray-800 dark:text-white pt-16 pb-20 px-4 sm:px-12 lg:px-24 xl:px-40 transition-colors">
       {/* Header Banner */}
       <div className="flex flex-col items-center text-center max-w-4xl mx-auto">
-        <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800/60 mb-5">
+        <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 mb-5">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          We Are Hiring • Remote & Hybrid
+          {ACTIVE_POSITIONS.length} Active {ACTIVE_POSITIONS.length === 1 ? "Opening" : "Openings"} Now • Remote &amp; Hybrid
         </span>
 
         <Title
@@ -229,35 +239,69 @@ const CareersPage = () => {
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="max-w-6xl mx-auto mt-14 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex flex-wrap gap-2">
-          {DEPARTMENTS.map((dept) => {
-            const active = selectedDepartment === dept;
-            return (
-              <button
-                key={dept}
-                type="button"
-                onClick={() => setSelectedDepartment(dept)}
-                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                  active
-                    ? "bg-gray-900 text-white dark:bg-white dark:text-gray-900 shadow-sm"
-                    : "bg-gray-100 dark:bg-gray-900 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800"
-                }`}
-              >
-                {dept}
-              </button>
-            );
-          })}
+      <div className="max-w-6xl mx-auto mt-14 space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex flex-wrap gap-2">
+            {DEPARTMENTS.map((dept) => {
+              const active = selectedDepartment === dept;
+              return (
+                <button
+                  key={dept}
+                  type="button"
+                  onClick={() => setSelectedDepartment(dept)}
+                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                    active
+                      ? "bg-gray-900 text-white dark:bg-white dark:text-gray-900 shadow-sm"
+                      : "bg-gray-100 dark:bg-gray-900 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800"
+                  }`}
+                >
+                  {dept}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="w-full md:w-72">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search roles or skills (e.g. Android)..."
+              className="w-full px-4 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-900/70 outline-none focus:border-indigo-500 dark:focus:border-indigo-400 transition-colors"
+            />
+          </div>
         </div>
 
-        <div className="w-full md:w-72">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search roles or skills (e.g. React)..."
-            className="w-full px-4 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-900/70 outline-none focus:border-indigo-500 dark:focus:border-indigo-400 transition-colors"
-          />
+        {/* Status Filter & Active Count Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div className="inline-flex items-center gap-1.5 p-1 rounded-xl bg-gray-100 dark:bg-gray-900 border border-gray-200/70 dark:border-gray-800">
+            {[
+              { id: "All", label: `All Roles (${openPositions.length})` },
+              { id: "Active", label: `Active Only (${ACTIVE_POSITIONS.length})` },
+              {
+                id: "Closed",
+                label: `Inactive (${openPositions.length - ACTIVE_POSITIONS.length})`,
+              },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setStatusFilter(tab.id)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  statusFilter === tab.id
+                    ? "bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-xs"
+                    : "text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-2">
+            <span className="inline-flex w-2 h-2 rounded-full bg-emerald-500" />
+            Highlighted roles are actively accepting applications.
+          </p>
         </div>
       </div>
 
@@ -266,16 +310,17 @@ const CareersPage = () => {
         {filteredPositions.length === 0 ? (
           <div className="text-center py-12 px-6 rounded-2xl border border-dashed border-gray-200 dark:border-gray-800">
             <p className="text-base font-semibold text-gray-700 dark:text-gray-300">
-              No matching roles found for &ldquo;{searchQuery}&rdquo;.
+              No matching roles found.
             </p>
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-              You can still pitch your skills using our Open / General Application popup.
+              Reset filters or pitch your skills using our Open / General Application popup.
             </p>
             <div className="flex flex-wrap justify-center gap-3 mt-4">
               <button
                 type="button"
                 onClick={() => {
                   setSelectedDepartment("All");
+                  setStatusFilter("All");
                   setSearchQuery("");
                 }}
                 className="px-5 py-2 rounded-full text-xs font-semibold border border-gray-300 dark:border-gray-700 cursor-pointer"
@@ -294,21 +339,39 @@ const CareersPage = () => {
         ) : (
           filteredPositions.map((job) => {
             const isExpanded = expandedRoleId === job.id;
+            const isActive = Boolean(job.isActive);
             return (
               <div
                 key={job.id}
-                className="rounded-2xl border border-gray-200/80 dark:border-gray-800 bg-white dark:bg-gray-900/70 p-5 sm:p-6 shadow-sm hover:border-indigo-300 dark:hover:border-indigo-700/80 transition-all"
+                className={`rounded-2xl p-5 sm:p-6 transition-all ${
+                  isActive
+                    ? "border-2 border-emerald-400/90 dark:border-emerald-500/70 bg-gradient-to-br from-emerald-50/50 via-white to-indigo-50/30 dark:from-emerald-950/25 dark:via-gray-900 dark:to-gray-900 shadow-md ring-1 ring-emerald-500/15"
+                    : "border border-gray-200/80 dark:border-gray-800 bg-slate-50/60 dark:bg-gray-900/40 opacity-75"
+                }`}
               >
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
+                      {isActive ? (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-700/60">
+                          <span className="relative flex h-2 w-2">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                          </span>
+                          Active • Hiring Now
+                        </span>
+                      ) : (
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-gray-200/80 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
+                          Inactive • Closed
+                        </span>
+                      )}
                       <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300">
                         {job.department}
                       </span>
                       <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
                         {job.type}
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
                         {job.location}
                       </span>
                     </div>
@@ -342,13 +405,23 @@ const CareersPage = () => {
                     >
                       {isExpanded ? "Hide Details" : "Role Details"}
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => openApplicationPopup(job.title)}
-                      className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-gray-900 text-white dark:bg-white dark:text-gray-900 hover:scale-102 transition-all cursor-pointer shadow-sm"
-                    >
-                      Apply Now
-                    </button>
+                    {isActive ? (
+                      <button
+                        type="button"
+                        onClick={() => openApplicationPopup(job.title)}
+                        className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-[#5044E5] to-[#4d8cea] text-white hover:opacity-95 transition-all cursor-pointer shadow-sm"
+                      >
+                        Apply Now
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled
+                        className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-gray-200 dark:bg-gray-800 text-gray-500 dark:text-gray-400 cursor-not-allowed"
+                      >
+                        Closed
+                      </button>
+                    )}
                   </div>
                 </div>
 
@@ -514,9 +587,9 @@ const CareersPage = () => {
                     className="w-full p-3 text-sm rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-white outline-none focus:border-indigo-500"
                     required
                   >
-                    {openPositions.map((job) => (
+                    {ACTIVE_POSITIONS.map((job) => (
                       <option key={job.id} value={job.title}>
-                        {job.title} ({job.department} • {job.type})
+                        {job.title} (Active • {job.department})
                       </option>
                     ))}
                     <option value="Open / General Application">

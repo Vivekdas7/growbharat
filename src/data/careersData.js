@@ -1,7 +1,9 @@
 
+// Toggle isActive: true | false to control which roles are highlighted and open for applications.
 export const openPositions = [
   {
     id: "android-closed-testing-program",
+    isActive: true,
     title: "Android Application Tester (14-Day Program)",
     department: "Quality Assurance",
     type: "Volunteer Testing Program",
@@ -37,6 +39,7 @@ export const openPositions = [
   },
   {
     id: "fullstack-react-node",
+    isActive: false,
     title: "Full-Stack Software Engineer",
     department: "Engineering",
     type: "Full-Time",
@@ -59,6 +62,7 @@ export const openPositions = [
   },
   {
     id: "mobile-app-developer",
+    isActive: false,
     title: "Mobile App Developer (React Native / Flutter)",
     department: "Engineering",
     type: "Full-Time",
@@ -81,6 +85,7 @@ export const openPositions = [
   },
   {
     id: "ui-ux-product-designer",
+    isActive: false,
     title: "UI/UX & Brand Product Designer",
     department: "Design",
     type: "Full-Time / Contract",
@@ -103,6 +108,7 @@ export const openPositions = [
   },
   {
     id: "growth-marketing-strategist",
+    isActive: false,
     title: "Digital Growth & Performance Marketer",
     department: "Marketing",
     type: "Full-Time",
@@ -125,6 +131,7 @@ export const openPositions = [
   },
   {
     id: "software-engineering-intern",
+    isActive: false,
     title: "Frontend & Product Engineering Intern",
     department: "Engineering",
     type: "Internship (6 Months)",
