@@ -2,7 +2,7 @@ import React from 'react'
 import assets from '../assets/assets'
 
 const ThemeToggleBtn = ({ theme, setTheme }) => {
-  const toggle = () => setTheme(theme === 'dark' ? 'light' : 'dark')
+  const toggle = () => setTheme(theme === '' ? 'light' : '')
 
   return (
     <button

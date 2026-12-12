@@ -1,83 +1,59 @@
-import React, { useEffect, useRef, useState } from 'react'
-import Navbar from './components/Navbar'
-import Hero from './components/Hero'
-import TrustedBy from './components/TrustedBy'
-import Services from './components/Services'
-import OurWork from './components/OurWork'
-import Teams from './components/Teams'
-import ContactUs from './components/ContactUs'
-import { Toaster } from 'react-hot-toast'
-import Footer from './components/Footer'
+import React, { useEffect, useState } from "react";
+import { Route, Routes } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import ScrollToTop from "./components/ScrollToTop";
+import { Toaster } from "react-hot-toast";
+import Footer from "./components/Footer";
+import HomePage from "./pages/HomePage";
+import ServicesPage from "./pages/ServicesPage";
+import WorkPage from "./pages/WorkPage";
+import TeamPage from "./pages/TeamPage";
+import CareersPage from "./pages/CareersPage";
+import OnboardingPage from "./pages/OnboardingPage";
+import ContactPage from "./pages/ContactPage";
+import NotFoundPage from "./pages/NotFoundPage";
 
 const getInitialTheme = () => {
-  const saved = localStorage.getItem('theme')
-  if (saved === 'dark' || saved === 'light') return saved
-  if (typeof window !== 'undefined') {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  const saved = localStorage.getItem("theme");
+  if (saved === "dark" || saved === "light") return saved;
+  if (typeof window !== "undefined") {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
   }
-  return 'light'
-}
+  return "light";
+};
 
 const App = () => {
-  const [theme, setTheme] = useState(getInitialTheme)
+  const [theme, setTheme] = useState(getInitialTheme);
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark')
-    localStorage.setItem('theme', theme)
-  }, [theme])
-
-  const dotRef = useRef(null)
-  const outlineRef = useRef(null)
-
-  // Refs for custom cursor position tracking 
-  const mouse = useRef({x: 0, y: 0})
-  const position = useRef({x: 0, y: 0})
-
-  useEffect(() => {
-    const handelMouseMove = (e) => {
-      mouse.current.x = e.clientX
-      mouse.current.y = e.clientY
-    }
-
-    document.addEventListener('mousemove', handelMouseMove)
-
-    const animate = () => {
-      position.current.x += (mouse.current.x - position.current.x) * 0.1
-      position.current.y += (mouse.current.y - position.current.y) * 0.1
-
-      if (dotRef.current && outlineRef.current) {
-        dotRef.current.style.transform = `translate3D(${mouse.current.x -6}px, ${mouse.current.y -6}px, 0)`
-        outlineRef.current.style.transform = `translate3D(${position.current.x -20}px, ${position.current.y -20}px, 0)`
-      }
-      requestAnimationFrame(animate)
-    }
-    animate()
-
-    return() => {
-      document.removeEventListener('mousemove', handelMouseMove)
-    }
-  },[])
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    localStorage.setItem("theme", theme);
+  }, [theme]);
 
   return (
-    <div className="relative  bg-white dark:bg-black transition-colors">
+    <div className="relative min-h-screen flex flex-col bg-white dark:bg-gray-950 transition-colors">
+      <ScrollToTop />
       <Toaster />
       <Navbar theme={theme} setTheme={setTheme} />
-      <Hero />
-      <TrustedBy />
-      <Services />
-      <OurWork />
-      <Teams />
-      <ContactUs />
-      <Footer theme={theme} />
-
-      {/* Custom Cursor Ring */}
-      <div ref={outlineRef} className="fixed top-0 left-0 h-10 w-10 rounded-full border border-primary pointer-events-none z-[9999" 
-      style={{transition: 'transform 0.1s ease-out'}}>
-      </div>
-      {/* Custom Cursor Dot */}
-      <div ref={dotRef}  className="fixed top-0 left-0 h-3 w-3 rounded-full bg-primary pointer-events-none z-[9999]"></div>
+      <main className="flex-1">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/services" element={<ServicesPage />} />
+          <Route path="/work" element={<WorkPage />} />
+          <Route path="/our-work" element={<WorkPage />} />
+          <Route path="/team" element={<TeamPage />} />
+          <Route path="/careers" element={<CareersPage />} />
+          <Route path="/onboarding" element={<OnboardingPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/contact-us" element={<ContactPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </main>
+      <Footer />
     </div>
-  )
-}
+  );
+};
 
-export default App
+export default App;

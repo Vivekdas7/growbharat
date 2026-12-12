@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import Title from "./Title";
 import { motion } from "framer-motion";
 
@@ -8,6 +9,7 @@ const Teams = () => {
     { name: "Vivek", title: "Founder & Fullstack Dev", image: "https://www.sandbyte.site/assets/karan.svg" },
     { name: "Abhik", title: "Head of Development", image: "https://www.sandbyte.site/assets/marcel.svg" },
     { name: "Ankan", title: "Marketing & Lead Expert", image: "https://www.sandbyte.site/assets/vishesh.svg" },
+    { name: "Vivansh", title: "Human Resource Head", image: "https://www.sandbyte.site/assets/deniz.svg" },
   ];
 
   return (
@@ -33,10 +35,10 @@ const Teams = () => {
             key={index}
             className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-3 sm:gap-4 p-4 rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-md shadow-gray-100/50 dark:shadow-none hover:scale-105 transition-all duration-300"
           >
-            <img 
-              src={team.image} 
-              className="w-14 h-14 sm:w-12 sm:h-12 rounded-full object-cover ring-2 ring-gray-100 dark:ring-gray-800" 
-              alt={team.name} 
+            <img
+              src={team.image}
+              className="w-14 h-14 sm:w-12 sm:h-12 rounded-full object-cover ring-2 ring-gray-100 dark:ring-gray-800"
+              alt={team.name}
             />
             <div className="flex-1 min-w-0">
               <h3 className="font-bold text-sm sm:text-base truncate">{team.name}</h3>
@@ -45,21 +47,25 @@ const Teams = () => {
           </motion.div>
         ))}
 
-        {/* "Expanding Soon" Placeholder Card */}
+        {/* "Expanding Soon" Placeholder Card linking to Careers */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: teamData.length * 0.1 }}
           viewport={{ once: true }}
-          className="flex flex-col sm:flex-row items-center justify-center text-center sm:text-left gap-3 p-4 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-900/30 generic-card"
         >
-          <div className="w-14 h-14 sm:w-12 sm:h-12 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-xl text-gray-400">
-            +
-          </div>
-          <div>
-            <h3 className="font-semibold text-sm text-gray-500 dark:text-gray-400">Expanding Soon</h3>
-            <p className="text-xs text-gray-400 dark:text-gray-500 hidden sm:block">We are growing!</p>
-          </div>
+          <Link
+            to="/careers"
+            className="flex flex-col sm:flex-row items-center justify-center text-center sm:text-left gap-3 p-4 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-900/30 hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors h-full"
+          >
+            <div className="w-14 h-14 sm:w-12 sm:h-12 rounded-full bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center text-xl text-indigo-600 dark:text-indigo-400">
+              +
+            </div>
+            <div>
+              <h3 className="font-semibold text-sm text-gray-700 dark:text-gray-300">We&apos;re Hiring</h3>
+              <p className="text-xs text-indigo-600 dark:text-indigo-400 hidden sm:block font-medium">View Open Roles →</p>
+            </div>
+          </Link>
         </motion.div>
       </div>
     </motion.div>

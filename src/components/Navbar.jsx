@@ -1,7 +1,17 @@
 import React, { useState, useEffect } from "react";
+import { Link, NavLink } from "react-router-dom";
 import assets from "../assets/assets";
+import BrandLogo from "./BrandLogo";
 import ThemeToggleBtn from "./ThemeToggleBtn";
-import { motion, AnimatePresence } from "framer-motion";
+
+const navItems = [
+  { label: "Home", to: "/" },
+  { label: "Services", to: "/services" },
+
+  { label: "Team", to: "/team" },
+  { label: "Careers", to: "/careers" },
+  { label: "Onboarding", to: "/onboarding" },
+];
 
 const Navbar = ({ theme, setTheme }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -18,111 +28,101 @@ const Navbar = ({ theme, setTheme }) => {
 
   return (
     <>
-      <motion.div
-        initial={{ opacity: 0, y: -50 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: "easeOut" }}
-        className="flex justify-between items-center px-6 sm:px-12 lg:px-24 xl:px-40 py-4 sticky top-0 z-40 backdrop-blur-xl font-medium bg-white/70 dark:bg-gray-900/70 border-b border-gray-100 dark:border-gray-800/50"
-      >
-        {/* Logo */}
-        <img
-          src={theme === "dark" ? assets.logo_dark : assets.logo}
-          alt="logo"
-          className="w-17 sm:w-40 relative z-50"
-        />
+      <header className="sticky top-0 z-40 backdrop-blur-xl font-medium bg-white/80 dark:bg-gray-950/80 border-b border-gray-100 dark:border-gray-900">
+        <div className="max-w-7xl mx-auto flex justify-between items-center px-4 sm:px-8 lg:px-16 py-4">
+          {/* Logo */}
+          <Link to="/" aria-label="Malvian Technologies Home" className="relative z-50">
+            <BrandLogo />
+          </Link>
 
-        {/* Desktop-Only Navigation Links */}
-        <div className="hidden sm:flex items-center gap-8 text-gray-700 dark:text-gray-200 text-sm">
-          <a href="#" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Home</a>
-          <a href="#services" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Services</a>
-          <a href="#our-work" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Our Work</a>
-          <a href="#contact-us" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Contact Us</a>
-        </div>
+          {/* Desktop-Only Navigation Links */}
+          <div className="hidden lg:flex items-center gap-7 text-gray-700 dark:text-gray-200 text-sm">
+            {navItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === "/"}
+                className={({ isActive }) =>
+                  `transition-colors hover:text-indigo-600 dark:hover:text-indigo-400 ${isActive
+                    ? "text-indigo-600 dark:text-indigo-400 font-bold"
+                    : ""
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </div>
 
-        {/* Action Controls Side */}
-        <div className="flex items-center gap-3 sm:gap-4 relative z-50">
-          <ThemeToggleBtn theme={theme} setTheme={setTheme} />
+          {/* Action Controls Side */}
+          <div className="flex items-center gap-3 sm:gap-4 relative z-50">
+            <ThemeToggleBtn theme={theme} setTheme={setTheme} />
 
-          {/* Contact Button (Desktop) */}
-          <a
-            href="#contact-us"
-            className="text-sm hidden sm:flex items-center gap-2 bg-gray-900 text-white dark:bg-white dark:text-gray-900 px-6 py-2 rounded-full font-medium hover:scale-105 transition-all duration-300 shadow-sm"
-          >
-            Contact <img src={assets.arrow_icon} className="w-3.5 invert dark:invert-0" alt="arrow" />
-          </a>
-
-          {/* Premium Hamburger Toggle Button */}
-          <button
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="flex flex-col justify-center items-center w-8 h-8 gap-1.5 sm:hidden focus:outline-none"
-            aria-label="Toggle Menu"
-          >
-            <span className={`h-0.5 w-6 bg-gray-800 dark:bg-white rounded transition-all duration-300 ease-out transform ${sidebarOpen ? "rotate-45 translate-y-2" : ""}`} />
-            <span className={`h-0.5 w-6 bg-gray-800 dark:bg-white rounded transition-all duration-300 ease-out ${sidebarOpen ? "opacity-0" : "opacity-100"}`} />
-            <span className={`h-0.5 w-6 bg-gray-800 dark:bg-white rounded transition-all duration-300 ease-out transform ${sidebarOpen ? "-rotate-45 -translate-y-2" : ""}`} />
-          </button>
-        </div>
-      </motion.div>
-
-      {/* 
-        PREMIUM FULL SCREEN MOBILE OVERLAY NAVIGATION
-        Uses Framer Motion AnimatePresence for flawless fade/slide transitions
-      */}
-      <AnimatePresence>
-        {sidebarOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 bg-white/95 dark:bg-gray-950/95 backdrop-blur-2xl z-30 sm:hidden flex flex-col justify-center items-center"
-          >
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1, duration: 0.3 }}
-              className="flex flex-col items-center gap-8 text-center"
+            {/* Contact Button (Desktop) */}
+            <Link
+              to="/contact"
+              className="text-sm hidden lg:flex items-center gap-2 bg-gray-900 text-white dark:bg-white dark:text-gray-900 px-6 py-2 rounded-full font-medium hover:scale-105 transition-all duration-300 shadow-sm"
             >
-              <a 
-                onClick={() => setSidebarOpen(false)} 
-                href="#" 
-                className="text-2xl font-bold tracking-wide text-gray-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-              >
-                Home
-              </a>
-              <a 
-                onClick={() => setSidebarOpen(false)} 
-                href="#services" 
-                className="text-2xl font-bold tracking-wide text-gray-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-              >
-                Services
-              </a>
-              <a 
-                onClick={() => setSidebarOpen(false)} 
-                href="#our-work" 
-                className="text-2xl font-bold tracking-wide text-gray-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-              >
-                Our Work
-              </a>
-              <a 
-                onClick={() => setSidebarOpen(false)} 
-                href="#contact-us" 
-                className="text-2xl font-bold tracking-wide text-gray-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-              >
-                Contact Us
-              </a>
+              Contact <img src={assets.arrow_icon} className="w-3.5 invert dark:invert-0" alt="arrow" />
+            </Link>
 
-              <a
+            {/* Premium Hamburger Toggle Button */}
+            <button
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="flex flex-col justify-center items-center w-8 h-8 gap-1.5 lg:hidden focus:outline-none"
+              aria-label="Toggle Menu"
+            >
+              <span className={`h-0.5 w-6 bg-gray-800 dark:bg-white rounded transition-all duration-300 ease-out transform ${sidebarOpen ? "rotate-45 translate-y-2" : ""}`} />
+              <span className={`h-0.5 w-6 bg-gray-800 dark:bg-white rounded transition-all duration-300 ease-out ${sidebarOpen ? "opacity-0" : "opacity-100"}`} />
+              <span className={`h-0.5 w-6 bg-gray-800 dark:bg-white rounded transition-all duration-300 ease-out transform ${sidebarOpen ? "-rotate-45 -translate-y-2" : ""}`} />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Overlay Navigation */}
+      {sidebarOpen && (
+        <div className="fixed inset-0 bg-white/95 dark:bg-gray-950/95 backdrop-blur-2xl z-30 lg:hidden flex flex-col justify-center items-center">
+          <div className="flex flex-col items-center gap-6 text-center">
+            {navItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === "/"}
                 onClick={() => setSidebarOpen(false)}
-                href="#contact-us"
-                className="mt-4 flex items-center gap-2 bg-gray-900 text-white dark:bg-white dark:text-gray-900 px-8 py-3 rounded-full font-semibold text-base shadow-lg"
+                className={({ isActive }) =>
+                  `text-2xl font-bold tracking-wide transition-colors ${isActive
+                    ? "text-indigo-600 dark:text-indigo-400"
+                    : "text-gray-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400"
+                  }`
+                }
               >
-                Get In Touch
-              </a>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                {item.label}
+              </NavLink>
+            ))}
+            <NavLink
+              onClick={() => setSidebarOpen(false)}
+              to="/contact"
+              className={({ isActive }) =>
+                `text-2xl font-bold tracking-wide transition-colors ${isActive
+                  ? "text-indigo-600 dark:text-indigo-400"
+                  : "text-gray-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400"
+                }`
+              }
+            >
+              Contact Us
+            </NavLink>
+
+            <Link
+              onClick={() => setSidebarOpen(false)}
+              to="/contact"
+              className="mt-2 flex items-center gap-2 bg-gray-900 text-white dark:bg-white dark:text-gray-900 px-8 py-3 rounded-full font-semibold text-base shadow-lg"
+            >
+              Get In Touch
+            </Link>
+          </div>
+        </div>
+      )}
     </>
   );
 };
