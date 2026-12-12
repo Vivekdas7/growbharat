@@ -1,4 +1,40 @@
+
 export const openPositions = [
+  {
+    id: "android-closed-testing-program",
+    title: "Android Application Tester (14-Day Program)",
+    department: "Quality Assurance",
+    type: "Volunteer Testing Program",
+    location: "Remote (India)",
+    experience: "0 Years • Beginners Welcome",
+    compensation: "Unpaid • Certificate of Completion from Malvian Technologies",
+    summary:
+      "Join Malvian Technologies' 14-day Android closed testing program. Explore an Android application, test its features, identify issues, share user feedback, and gain practical exposure to real-world software testing workflows.",
+    responsibilities: [
+      "Join the Android closed testing program through the official Google Play testing invitation.",
+      "Install and use the Android application throughout the 14-day testing period.",
+      "Explore application screens, navigation, features, and user interactions.",
+      "Identify bugs, usability issues, and unexpected application behavior.",
+      "Submit meaningful feedback, screenshots, and bug reports to the testing team.",
+      "Participate in final testing activities and submit a completion feedback report.",
+    ],
+    requirements: [
+      "Must have an Android smartphone and an active Google account.",
+      "Must be willing to participate in the complete 14-day testing period.",
+      "Basic understanding of Android applications and smartphone usage.",
+      "Ability to provide honest feedback and report application issues.",
+      "No previous software testing experience required.",
+      "Must follow the testing instructions and maintain tester eligibility throughout the program.",
+    ],
+    tags: [
+      "Android Testing",
+      "Google Play Closed Testing",
+      "Quality Assurance",
+      "Bug Reporting",
+      "14 Days",
+      "Certificate",
+    ],
+  },
   {
     id: "fullstack-react-node",
     title: "Full-Stack Software Engineer",
@@ -155,4 +191,3 @@ export const memberOnboardingChecklist = [
       "Pick up a starter issue, open a pull request or design review, and ship to staging with your mentor.",
   },
 ];
-
